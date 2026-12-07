@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMART MAP - Smart Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+body{margin:0;font-family:Arial}
+header{background:#1a73e8;color:#fff;padding:12px;text-align:center}
+#search-box{display:flex;gap:8px;padding:10px}
+input{flex:1;padding:10px;border-radius:8px;border:1px solid #ccc}
+button{padding:10px 14px;border:0;border-radius:8px;background:#1a73e8;color:#fff}
+#map{height:70vh;width:100%}
+.lang{margin-top:8px}
+.lang button{background:#fff;color:#1a73e8}
+</style>
+</head>
+<body>
+<header>
+<h2 id="title">SMART MAP - स्मार्ट मैप</h2>
+<p id="subtitle">Search places, directions aur live location</p>
+<div class="lang">
+<button onclick="setLang('hi')">हिन्दी</button>
+<button onclick="setLang('en')">English</button>
+</div>
+</header>
+
+<div id="search-box">
+<input id="searchInput" placeholder="Jagah search karo / Search place...">
+<button onclick="searchPlace()">Search</button>
+<button onclick="myLocation()">📍 Meri Location</button>
+</div>
+
+<div id="map"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let map = L.map('map').setView([22.5, 85.5], 7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+let marker;
+
+function searchPlace(){
+  let q = document.getElementById('searchInput').value;
+  if(!q) return alert('Pehle jagah likho');
+  fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${q}`)
+  .then(r=>r.json()).then(d=>{
+    if(d.length==0) return alert('Jagah nahi mili');
+    let lat=d[0].lat, lon=d[0].lon;
+    map.setView([lat,lon],14);
+    if(marker) map.removeLayer(marker);
+    marker=L.marker([lat,lon]).addTo(map).bindPopup(d[0].display_name).openPopup();
+  });
+}
+function myLocation(){
+  if(!navigator.geolocation) return alert('Location supported nahi hai');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    let lat=pos.coords.latitude, lon=pos.coords.longitude;
+    map.setView([lat,lon],15);
+    if(marker) map.removeLayer(marker);
+    marker=L.marker([lat,lon]).addTo(map).bindPopup('Aap yahan ho / You are here').openPopup();
+  },()=>alert('Location permission do'));
+}
+function setLang(l){
+  if(l=='hi'){
+    document.getElementById('title').innerText='SMART MAP - स्मार्ट मैप';
+    document.getElementById('subtitle').innerText='Jagah khojo, rasta dekho aur live location share karo';
+  } else {
+    document.getElementById('title').innerText='SMART MAP - Smart Map';
+    document.getElementById('subtitle').innerText='Search places, directions and live location';
+  }
+}
+</script>
+</body>
+</html>
